@@ -70,43 +70,182 @@
   <div id="output">Click a mood to generate chords</div>
 
   <script>
-    const progressions = {
-      happy: [
-        "C – G – Am – F",
-        "D – G – Bm – A",
-        "G – D – Em – C",
-        "A – E – F#m – D"
-      ],
-      sad: [
-        "Am – F – C – G",
-        "Em – C – G – D",
-        "Dm – Bb – F – C",
-        "Bm – G – D – A"
-      ],
-      nostalgic: [
-        "Cmaj7 – Am7 – Dm7 – G7",
-        "Fmaj7 – Em7 – Am7 – D7",
-        "Gmaj7 – Bm7 – Cmaj7 – D7",
-        "Emaj7 – C#m7 – F#m7 – B7"
-      ],
-      motivated: [
-        "E – B – C#m – A",
-        "G – Em – C – D",
-        "A – F#m – D – E",
-        "D – A – Bm – G"
-      ]
-    };
+  const progressions = {
+    happy: [
+      "C – G – Am – F",
+      "D – G – Bm – A",
+      "G – D – Em – C",
+      "A – E – F#m – D",
+      "C – Am – F – G",
+      "E – B – C#m – A"
+    ],
+    sad: [
+      "Am – F – C – G",
+      "Em – C – G – D",
+      "Dm – Bb – F – C",
+      "Bm – G – D – A",
+      "Cm – Ab – Eb – Bb",
+      "Fm – Db – Ab – Eb"
+    ],
+    nostalgic: [
+      "Cmaj7 – Am7 – Dm7 – G7",
+      "Fmaj7 – Em7 – Am7 – D7",
+      "Gmaj7 – Bm7 – Cmaj7 – D7",
+      "Emaj7 – C#m7 – F#m7 – B7",
+      "Bbmaj7 – Gm7 – Cm7 – F7",
+      "Dmaj7 – Bm7 – Em7 – A7"
+    ],
+    motivated: [
+      "E – B – C#m – A",
+      "G – Em – C – D",
+      "A – F#m – D – E",
+      "D – A – Bm – G",
+      "F – C – Dm – Bb",
+      "B – F# – G#m – E"
+    ]
+  };
 
-    function generate(mood) {
-      const list = progressions[mood];
-      const random = list[Math.floor(Math.random() * list.length)];
-      document.getElementById("output").textContent = random;
-    }
+  // Guitar tabs for common chords
+  const tabs = {
+    "C": `e|--0--
+B|--1--
+G|--0--
+D|--2--
+A|--3--
+E|-----`,
 
-    document.getElementById("happy").onclick = () => generate("happy");
-    document.getElementById("sad").onclick = () => generate("sad");
-    document.getElementById("nostalgic").onclick = () => generate("nostalgic");
-    document.getElementById("motivated").onclick = () => generate("motivated");
-  </script>
+    "G": `e|--3--
+B|--3--
+G|--0--
+D|--0--
+A|--2--
+E|--3--`,
+
+    "Am": `e|--0--
+B|--1--
+G|--2--
+D|--2--
+A|--0--
+E|-----`,
+
+    "F": `e|--1--
+B|--1--
+G|--2--
+D|--3--
+A|--3--
+E|--1--`,
+
+    "D": `e|--2--
+B|--3--
+G|--2--
+D|--0--
+A|-----
+E|-----`,
+
+    "Em": `e|--0--
+B|--0--
+G|--0--
+D|--2--
+A|--2--
+E|--0--`,
+
+    "A": `e|--0--
+B|--2--
+G|--2--
+D|--2--
+A|--0--
+E|-----`,
+
+    "E": `e|--0--
+B|--0--
+G|--1--
+D|--2--
+A|--2--
+E|--0--`,
+
+    "Dm": `e|--1--
+B|--3--
+G|--2--
+D|--0--
+A|-----
+E|-----`,
+
+    "Bm": `e|--2--
+B|--3--
+G|--4--
+D|--4--
+A|--2--
+E|-----`,
+
+    "F#m": `e|--2--
+B|--2--
+G|--2--
+D|--4--
+A|--4--
+E|--2--`,
+
+    "C#m": `e|--4--
+B|--5--
+G|--6--
+D|--6--
+A|--4--
+E|-----`,
+
+    "B": `e|--2--
+B|--4--
+G|--4--
+D|--4--
+A|--2--
+E|-----`,
+
+    "Bb": `e|--1--
+B|--3--
+G|--3--
+D|--3--
+A|--1--
+E|-----`
+  };
+
+  const lastUsed = {
+    happy: null,
+    sad: null,
+    nostalgic: null,
+    motivated: null
+  };
+
+  function generate(mood) {
+    const list = progressions[mood];
+
+    let random;
+    do {
+      random = list[Math.floor(Math.random() * list.length)];
+    } while (random === lastUsed[mood]);
+
+    lastUsed[mood] = random;
+
+    document.getElementById("output").textContent = random;
+
+    // Build tabs for each chord
+    const chords = random.split(" – ");
+    let tabOutput = "";
+
+    chords.forEach(chord => {
+      if (tabs[chord]) {
+        tabOutput += `<h3>${chord}</h3><pre>${tabs[chord]}</pre><br>`;
+      } else {
+        tabOutput += `<h3>${chord}</h3><p>No tab available</p>`;
+      }
+    });
+
+    document.getElementById("tabs").innerHTML = tabOutput;
+  }
+
+  document.getElementById("happy").onclick = () => generate("happy");
+  document.getElementById("sad").onclick = () => generate("sad");
+  document.getElementById("nostalgic").onclick = () => generate("nostalgic");
+  document.getElementById("motivated").onclick = () => generate("motivated");
+</script>
+<div id="output">Click a mood to generate chords</div>
+<div id="tabs" style="margin-top: 30px; text-align: left; display: inline-block;"></div>
 </body>
 </html>
